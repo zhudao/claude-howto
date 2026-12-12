@@ -47,7 +47,7 @@ graph TD
 | `claude remote-control` | Запуск сервера Remote Control (серверний режим, без локальної інтерактивної сесії; обслуговує кілька сесій, `--capacity` за замовчуванням 32) | `claude remote-control --name "My Project"` |
 | `claude --remote-control [name]` | Запуск інтерактивної сесії з увімкненим Remote Control (аліас `--rc`) | `claude --rc` |
 | `claude plugin` | Управління плагінами (встановлення, увімкнення, вимкнення) | `claude plugin install my-plugin` |
-| `claude auth login` | Вхід (підтримує `--email`, `--sso`) | `claude auth login --email user@example.com` |
+| `claude auth login` | Вхід (підтримує `--email`, `--sso`). Якщо Owner увімкнув вхід із Claude Code для організації, якою керують в Enterprise Admin Console, запустіть цю команду й виберіть організацію в браузері; тоді Claude Code застосовує налаштування організації та використовує її хмарного провайдера або шлюз, а термінал показує `Signed in to the organization` (v2.1.330) | `claude auth login --email user@example.com` |
 | `claude auth logout` | Вихід з поточного облікового запису | `claude auth logout` |
 | `claude auth status` | Перевірка статусу авторизації (код виходу 0 = увійшов, 1 = ні) | `claude auth status` |
 
@@ -124,7 +124,7 @@ claude -p "list todos" | grep "URGENT"
 # Opus 5.5 для складних завдань
 claude --model opus "design a caching strategy"
 
-# Haiku для швидких завдань (Haiku 5.5 в Anthropic API з v2.1.293; Haiku 4.5 у Bedrock, Vertex і Foundry)
+# Haiku для швидких завдань (Haiku 5.5 в Anthropic API з v2.1.293; Haiku 4.5 у Bedrock, Vertex, Foundry, Claude Platform on AWS і Claude Models on Google Cloud)
 claude --model haiku -p "format this JSON"
 
 # Повна назва моделі
@@ -228,7 +228,7 @@ claude -p --json-schema '{"type":"object","properties":{"bugs":{"type":"array"}}
 
 | Прапорець | Опис | Приклад |
 |-----------|------|---------|
-| `--add-dir` | Додати додаткові робочі каталоги | `claude --add-dir ../apps ../lib` |
+| `--add-dir` | Додати додаткові робочі каталоги. Починаючи з v2.1.326, у локальних сесіях термінала цей прапорець (і `/add-dir`) показує запит на довіру для каталогу, якому ви ще не довіряєте, а `claude --bg` відмовляється працювати з таким каталогом (за changelog) | `claude --add-dir ../apps ../lib` |
 | `--setting-sources` | Джерела налаштувань через кому | `claude --setting-sources user,project` |
 | `--settings` | Завантажити налаштування з файлу або JSON | `claude --settings ./settings.json` |
 | `--plugin-dir` | Завантажити плагіни з каталогу (повторюваний) | `claude --plugin-dir ./my-plugin` |
@@ -267,6 +267,7 @@ claude --strict-mcp-config --mcp-config ./production-mcp.json "deploy to staging
 |-----------|------|---------|
 | `--session-id` | Використовувати конкретний ID сесії (UUID) | `claude --session-id "550e8400-..."` |
 | `--fork-session` | Створити нову сесію при відновленні | `claude --resume abc123 --fork-session` |
+| `--allow-account-switch` | Якщо `claude -p` з `--resume` або `--continue` зупиняється з повідомленням `This session was started with`, продовжити сесію у вашому поточному обліковому записі claude.ai (v2.1.341+). Така зупинка для сесії іншого облікового запису чи API-ключа поступово впроваджується; `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` також дає змогу продовжити запуск, а з v2.1.339 вимикає інтерактивний діалог "This session belongs to another account" (changelog) | `claude -p --continue --allow-account-switch "query"` |
 
 ### Приклади сесій
 
@@ -738,6 +739,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=high   # low, medium, high, xhigh або max (з
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | Бюджет символів для інструментів слеш-команд |
 | `ENABLE_TOOL_SEARCH` | Увімкнути пошук інструментів |
 | `MAX_MCP_OUTPUT_TOKENS` | Максимум токенів для виводу MCP-інструмента |
+| `CLAUDE_CODE_DISABLE_RESPONSE_COMPRESSION` | Встановіть `1`, щоб запитувати нестиснені відповіді моделі, якщо ваш проксі залишає стиснені незавершеними. Не рекомендовано для self-hosted runner або Remote Control; ігнорується в налаштуваннях проєкту та локальних налаштуваннях (v2.1.331) |
 
 ---
 
@@ -860,4 +862,6 @@ claude -p --output-format json "query"
 - https://code.claude.com/docs/en/env-vars#variables
 - https://code.claude.com/docs/en/scheduled-tasks
 - https://code.claude.com/docs/en/model-config#adjust-effort-level
+- https://code.claude.com/docs/en/changelog#2-1-339
+- https://code.claude.com/docs/en/changelog#2-1-341
 **Сумісні моделі**: Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.8, Claude Haiku 5.5, Claude Haiku 4.5
