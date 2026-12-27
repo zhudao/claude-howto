@@ -53,7 +53,7 @@
 - **تفکر گسترده**: استدلال عمیق برای مسائل پیچیده
 - **حالت خودکار**: طبقه‌بند ایمنی پس‌زمینه هر اقدام را پیش از اجرا بازبینی می‌کند
 - **وظایف پس‌زمینه**: اجرای عملیات طولانی بدون مسدود کردن گفتگو
-- **حالت کد** (آزمایشی، به‌صورت پیش‌فرض خاموش): Claude کد JavaScript می‌نویسد که چند فراخوانی ابزار را در یک گام انجام می‌دهد. آن را با `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` در شل یا تنظیمات کاربر خود روشن کنید (تنظیمات پروژه نمی‌تواند)؛ به v2.1.323+، یک نشست ترمینال تعاملی، اشتراک Claude، حساب Console یا، از v2.1.331، یک ارائه‌دهندهٔ ابری مانند Amazon Bedrock، Agent Platform در Google Cloud یا Microsoft Foundry (نه gateway) و Opus 5.5، Sonnet 5.5، Haiku 5.5، Fable 5.2 یا یک مدل جدیدتر نیاز دارد. با روشن بودن ردیابی (tracing) OpenTelemetry به v2.1.333+ نیاز دارد، و برخی تنظیمات مانع راه‌اندازی آن می‌شوند، مانند `apiKeyHelper` روی اتصال مستقیم به Anthropic — [Code Mode](https://code.claude.com/docs/en/code-mode) را ببینید. [مستندات Code Mode](https://code.claude.com/docs/en/code-mode#code-mode-limitations) کنترل از راه دور (Remote Control) را در دسترس‌نبودنی فهرست می‌کنند و می‌گویند نمی‌توانید نشست را به نشست پس‌زمینه تبدیل کنید و `/fork` نمی‌تواند یک نسخهٔ پس‌زمینه راه بیندازد؛ changelog v2.1.339 می‌گوید Remote Control، `/background` و `/fork` را به Code Mode افزوده است
+- **حالت کد** (آزمایشی، به‌صورت پیش‌فرض خاموش): Claude کد JavaScript می‌نویسد که چند فراخوانی ابزار را در یک گام انجام می‌دهد. آن را با `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` در شل یا تنظیمات کاربر خود روشن کنید (تنظیمات پروژه نمی‌تواند)؛ به v2.1.323+، یک نشست ترمینال تعاملی، اشتراک Claude، حساب Console یا، از v2.1.331، یک ارائه‌دهندهٔ ابری مانند Amazon Bedrock، Agent Platform در Google Cloud یا Microsoft Foundry (نه gateway یا Claude for Government) و Opus 5.5، Sonnet 5.5، Haiku 5.5، Fable 5.2 یا یک مدل جدیدتر نیاز دارد. با روشن بودن ردیابی (tracing) OpenTelemetry به v2.1.333+ نیاز دارد، و برخی تنظیمات مانع راه‌اندازی آن می‌شوند، مانند `apiKeyHelper` روی اتصال مستقیم به Anthropic — [Code Mode](https://code.claude.com/docs/en/code-mode) را ببینید. [مستندات Code Mode](https://code.claude.com/docs/en/code-mode#code-mode-limitations) کنترل از راه دور (Remote Control) را در دسترس‌نبودنی فهرست می‌کنند و می‌گویند نمی‌توانید نشست را به نشست پس‌زمینه تبدیل کنید و `/fork` نمی‌تواند یک نسخهٔ پس‌زمینه راه بیندازد؛ changelog v2.1.339 می‌گوید Remote Control، `/background` و `/fork` را به Code Mode افزوده است
 - **حالت‌های مجوز**: کنترل اینکه Claude چه کاری می‌تواند انجام دهد (`manual` — پیش‌تر `default`، `acceptEdits`، `plan`، `auto`، `dontAsk`، `bypassPermissions`)
 - **حالت چاپ**: اجرای غیرتعاملی Claude Code برای خودکارسازی و CI/CD (`claude -p`)
 - **مدیریت نشست**: مدیریت چندین نشست کاری
@@ -1132,7 +1132,7 @@ claude -r "auth-refactor" "finish this PR"
 /branch try-oauth-instead
 ```
 
-> **توجه**: `/fork` و `/subtask` در **v2.1.212** نقش‌هایشان را عوض کردند. پیش از v2.1.161، `/fork` نام مستعار `/branch` بود؛ از v2.1.161 تا v2.1.211 یک زیرایجنت فورک‌شده راه‌اندازی می‌کرد — رفتاری که اکنون `/subtask` آن را دارد. وقتی نمای ایجنت خاموش باشد، `/subtask` در دسترس نیست و `/fork` رفتار زیرایجنت فورک‌شده را حفظ می‌کند.
+> **توجه**: `/fork` و `/subtask` در **v2.1.212** نقش‌هایشان را عوض کردند. درست پیش از آن، `/fork` یک زیرایجنت فورک‌شده راه‌اندازی می‌کرد — رفتاری که اکنون `/subtask` آن را دارد. وقتی نمای ایجنت خاموش باشد، `/subtask` در دسترس نیست و `/fork` رفتار زیرایجنت فورک‌شده را حفظ می‌کند.
 
 یا از CLI فورک کنید:
 ```bash
@@ -2564,7 +2564,9 @@ export CLAUDE_CODE_PLUGIN_SEED_DIR=./my-plugins
 export CLAUDE_CODE_NEW_INIT=1
 
 # زیرفرایند و استریم
-export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="SECRET_KEY,DB_PASSWORD"
+# حذف اطلاعات احراز هویت (بر اساس نام یا مقدار متغیر) از محیط زیرفرایندهایی که Claude Code اجرا می‌کند،
+# مانند دستورهای Bash، هوک‌ها و سرورهای MCP از نوع stdio؛ توکن‌های GitHub و تنظیمات پروکسی باقی می‌مانند
+export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1
 export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80
 export CLAUDE_STREAM_IDLE_TIMEOUT_MS=600000                 # ۱۰ دقیقه؛ مقدارهای کمتر از 300000 به 300000 بالا برده می‌شوند
 export ANTHROPIC_CUSTOM_MODEL_OPTION=my-custom-model

@@ -57,7 +57,7 @@ Claude Code의 고급 기능은 계획, 추론, 자동화 및 제어 메커니�
 - **확장 사고**: 복잡한 문제에 대한 심층적인 추론
 - **자동 모드**: 백그라운드 안전 분류기가 각 작업 실행 전에 검토
 - **백그라운드 작업**: 대화를 차단하지 않고 긴 작업 실행
-- **코드 모드** (실험적 기능, 기본적으로 꺼짐): Claude가 여러 도구 호출을 한 단계에서 수행하는 JavaScript를 작성합니다. 셸 또는 사용자 설정에서 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`로 켭니다(프로젝트 설정으로는 켤 수 없음). v2.1.323+, 대화형 터미널 세션, Claude 구독, Console 계정 또는 v2.1.331부터는 Amazon Bedrock, Google Cloud's Agent Platform 또는 Microsoft Foundry 같은 클라우드 제공자(게이트웨이는 불가), 그리고 Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 또는 그 이후 모델이 필요합니다. OpenTelemetry 트레이싱이 켜져 있으면 v2.1.333+가 필요하며, Anthropic에 직접 연결할 때의 `apiKeyHelper` 같은 일부 설정은 시작을 막습니다 — [Code Mode](https://code.claude.com/docs/en/code-mode) 참조. [Code Mode 문서](https://code.claude.com/docs/en/code-mode#code-mode-limitations)는 Remote Control을 사용할 수 없는 기능으로 나열하고, 세션을 백그라운드 세션으로 전환할 수 없으며 `/fork`로 백그라운드 사본을 시작할 수 없다고 설명합니다. 변경 로그 v2.1.339는 Code Mode에 Remote Control, `/background`, `/fork`를 추가했다고 기재합니다
+- **코드 모드** (실험적 기능, 기본적으로 꺼짐): Claude가 여러 도구 호출을 한 단계에서 수행하는 JavaScript를 작성합니다. 셸 또는 사용자 설정에서 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1`로 켭니다(프로젝트 설정으로는 켤 수 없음). v2.1.323+, 대화형 터미널 세션, Claude 구독, Console 계정 또는 v2.1.331부터는 Amazon Bedrock, Google Cloud's Agent Platform 또는 Microsoft Foundry 같은 클라우드 제공자(게이트웨이와 Claude for Government는 불가), 그리고 Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 또는 그 이후 모델이 필요합니다. OpenTelemetry 트레이싱이 켜져 있으면 v2.1.333+가 필요하며, Anthropic에 직접 연결할 때의 `apiKeyHelper` 같은 일부 설정은 시작을 막습니다 — [Code Mode](https://code.claude.com/docs/en/code-mode) 참조. [Code Mode 문서](https://code.claude.com/docs/en/code-mode#code-mode-limitations)는 Remote Control을 사용할 수 없는 기능으로 나열하고, 세션을 백그라운드 세션으로 전환할 수 없으며 `/fork`로 백그라운드 사본을 시작할 수 없다고 설명합니다. 변경 로그 v2.1.339는 Code Mode에 Remote Control, `/background`, `/fork`를 추가했다고 기재합니다
 - **권한 모드**: Claude가 수행할 수 있는 작업 제어 (`manual` — 이전 명칭 `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`)
 - **인쇄 모드**: 자동화 및 CI/CD를 위해 Claude Code를 비대화형으로 실행 (`claude -p`)
 - **세션 관리**: 여러 작업 세션 관리
@@ -1134,7 +1134,7 @@ claude -r "auth-refactor" "finish this PR"
 /branch try-oauth-instead
 ```
 
-> **참고**: `/fork`와 `/subtask`는 **v2.1.212**에서 역할이 바뀌었습니다. v2.1.161 이전에는 `/fork`가 `/branch`의 별칭이었고, v2.1.161부터 v2.1.211까지는 포크된 서브에이전트를 시작했습니다(현재 `/subtask`가 담당하는 동작). 에이전트 보기가 꺼져 있으면 `/subtask`를 사용할 수 없으며 `/fork`가 포크된 서브에이전트 동작을 유지합니다.
+> **참고**: `/fork`와 `/subtask`는 **v2.1.212**에서 역할이 바뀌었습니다. 그 직전에는 `/fork`가 포크된 서브에이전트를 시작했습니다(현재 `/subtask`가 담당하는 동작). 에이전트 보기가 꺼져 있으면 `/subtask`를 사용할 수 없으며 `/fork`가 포크된 서브에이전트 동작을 유지합니다.
 
 또는 CLI에서 포크:
 ```bash
@@ -2541,7 +2541,9 @@ export CLAUDE_CODE_PLUGIN_SEED_DIR=./my-plugins
 export CLAUDE_CODE_NEW_INIT=1
 
 # 하위 프로세스 및 스트리밍
-export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="SECRET_KEY,DB_PASSWORD"
+# Claude Code가 시작하는 하위 프로세스(Bash 명령어, 훅, stdio MCP 서버 등)의 환경에서 자격 증명을 제거
+# (변수 이름 또는 값으로 식별). GitHub 토큰과 프록시 설정은 그대로 유지
+export CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1
 export CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80
 export CLAUDE_STREAM_IDLE_TIMEOUT_MS=600000                 # 10분; 300000보다 작은 값은 300000으로 올려짐
 export ANTHROPIC_CUSTOM_MODEL_OPTION=my-custom-model
